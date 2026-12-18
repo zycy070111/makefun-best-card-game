@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lanternfall — a duel of tides</title>
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<div id="sky" aria-hidden="true"></div>
+<div id="app">
+  <aside id="side">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">✦</div>
+      <div>
+        <h1>Lanternfall</h1>
+        <p>a duel of tides</p>
+      </div>
+    </div>
+    <section id="hud-ai" class="hud" aria-label="Keeper status"></section>
+    <section id="hud-player" class="hud" aria-label="Your status"></section>
+    <section id="projection" aria-label="Projected round outcome"></section>
+    <div class="controls">
+      <button id="btn-end" class="primary" type="button">End turn <kbd>Enter</kbd></button>
+      <button id="btn-undo" type="button">Undo <kbd>U</kbd></button>
+      <button id="btn-help" type="button">Rules <kbd>H</kbd></button>
+      <button id="btn-sound" type="button">Sound <kbd>M</kbd></button>
+    </div>
+    <p class="hint">Click a card, then a lane. Keys <kbd>1</kbd>–<kbd>7</kbd> pick a card,
+      <kbd>Q</kbd><kbd>W</kbd><kbd>E</kbd> play it to a lane, <kbd>←</kbd><kbd>→</kbd> browse your hand.</p>
+  </aside>
+
+  <main id="table-wrap">
+    <div id="opp-row">
+      <div id="opp-label"></div>
+      <div id="opp-hand" aria-label="Keeper's hand"></div>
+      <div id="opp-deck" class="deck-pile" aria-label="Keeper's deck"></div>
+    </div>
+    <div id="lanes" aria-label="The three lanes"></div>
+    <div id="player-row">
+      <div id="player-deck" class="deck-pile" aria-label="Your deck"></div>
+      <div id="player-hand" aria-label="Your hand"></div>
+      <div id="detail" aria-live="polite"></div>
+    </div>
+  </main>
+
+  <aside id="log-wrap">
+    <h2>Duel log</h2>
+    <ol id="log"></ol>
+  </aside>
+</div>
+
+<div id="banner" aria-live="polite"></div>
+<div id="floaters" aria-hidden="true"></div>
+
+<section id="title-screen" class="overlay">
+  <div class="title-card">
+    <p class="eyebrow">an original card duel</p>
+    <h1 class="game-title">Lantern<span>fall</span></h1>
+    <p class="tagline">Three lanes. Two lights. One Keeper who hates to lose.</p>
+    <div class="how">
+      <div><strong>1 · Spend Ink</strong><p>Each round your Ink refills and grows. Play cards from your hand into the Ember, Tide and Root lanes — two per side, per lane.</p></div>
+      <div><strong>2 · Make combos</strong><p>A card in its own suit's lane is <em>Attuned</em> (+1). Two of a suit together <em>Resonate</em> (+2). Echo, Kindling, Hex and Pierce bend the maths further.</p></div>
+      <div><strong>3 · Take the light</strong><p>Win a lane and the margin becomes damage. Win all three for a Lantern Sweep. Drop the Keeper to 0 life — or outshine him after eight rounds.</p></div>
+    </div>
+    <div class="difficulty" role="group" aria-label="Choose the Keeper">
+      <button type="button" data-difficulty="calm">Calm Keeper<small>15 life · holds back</small></button>
+      <button type="button" data-difficulty="sharp" class="chosen">Sharp Keeper<small>17 life · an even duel</small></button>
+      <button type="button" data-difficulty="ruthless">Ruthless Keeper<small>19 life · hunts lethal</small></button>
+    </div>
+    <button id="btn-start" class="primary big" type="button">Light the lanes <kbd>Enter</kbd></button>
+    <p class="keys-line">Mouse or keyboard · <kbd>1</kbd>–<kbd>7</kbd> select · <kbd>Q</kbd><kbd>W</kbd><kbd>E</kbd> play to lane · <kbd>Enter</kbd> end turn · <kbd>U</kbd> undo · <kbd>H</kbd> rules</p>
+  </div>
+</section>
+
+<section id="end-screen" class="overlay hidden">
+  <div class="title-card end-card">
+    <p class="eyebrow" id="end-eyebrow">the duel ends</p>
+    <h1 class="game-title" id="end-title">Victory</h1>
+    <p class="tagline" id="end-reason"></p>
+    <div id="end-stats"></div>
+    <button id="btn-again" class="primary big" type="button">Duel again <kbd>R</kbd></button>
+  </div>
+</section>
+
+<section id="help-screen" class="overlay hidden">
+  <div class="title-card help-card">
+    <h1 class="help-title">How Lanternfall works</h1>
+    <div class="help-cols">
+      <div>
+        <h3>The round</h3>
+        <p>You and the Keeper each start with a hand of five from a 26-card deck. Every round your Ink refills (3, then 4, 5, 6, up to 7) and you draw two cards. Play as many cards as your Ink allows, then end your turn. The first move alternates every round — answering second is powerful, so you and the Keeper take turns holding that edge. Then all three lanes resolve at once and the table clears.</p>
+        <h3>Scoring a lane</h3>
+        <p>Add each side's card power. The higher total wins the lane, lights a lantern, and deals damage equal to the margin (at most 6 per lane, plus any Pierce). Ties leave the lane dark. Winning all three lanes is a Lantern Sweep: +3 damage.</p>
+        <h3>Winning</h3>
+        <p>Reduce the Keeper to 0 life. If eight rounds pass, the taller light wins; lanterns break a life tie, and the Keeper keeps a perfect tie.</p>
+      </div>
+      <div>
+        <h3>Combos</h3>
+        <p><strong>Attunement</strong> — a card in its own suit's lane gets +1 power.<br>
+        <strong>Resonance</strong> — two cards of one suit on your side of a lane get +2 lane power.<br>
+        <strong>Echo</strong> — +2 while an ally shares the lane. <strong>Kindling</strong> — +3 if played while behind.</p>
+        <h3>Abilities</h3>
+        <p><strong>Surge</strong> draw a card · <strong>Bloom</strong> +1 Ink · <strong>Mend</strong> heal 2 · <strong>Ward</strong> block 2 damage this round · <strong>Hex</strong> weaken the strongest foe in the lane by 2 · <strong>Pierce</strong> +2 damage if the lane is won.</p>
+        <h3>Keys</h3>
+        <p><kbd>1</kbd>–<kbd>7</kbd> or <kbd>←</kbd><kbd>→</kbd> select a card · <kbd>Q</kbd><kbd>W</kbd><kbd>E</kbd> play to Ember/Tide/Root · <kbd>Enter</kbd> end turn · <kbd>U</kbd> undo · <kbd>M</kbd> sound · <kbd>H</kbd> this page · <kbd>Esc</kbd> close</p>
+      </div>
+    </div>
+    <button id="btn-close-help" class="primary big" type="button">Back to the duel <kbd>Esc</kbd></button>
+  </div>
+</section>
+
+<p id="status" role="status" aria-live="polite"></p>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
